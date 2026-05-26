@@ -216,8 +216,7 @@ const Cart = () => {
                           "orders",
                           JSON.stringify(cartItems)
                         );
-                        window.location.href =
-                          "https://ai-medlab-server.vercel.app/success";
+                        window.location.href = `${window.location.origin}/success`;
                       } else {
                         setIsCheckoutLoading(true);
                         httpClient.post("/debit_wallet", {

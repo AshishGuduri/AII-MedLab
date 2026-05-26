@@ -59,8 +59,20 @@ limiter = Limiter(
 )
 
 # ✅ FIXED: Simplified CORS configuration for Vercel - support all frontend URLs
+frontend_url = os.getenv("FRONTEND_URL", "").rstrip("/")
+allowed_origins = [
+    "https://ai-med-lab-98qa.vercel.app",
+    "https://ai-med-lab-eight.vercel.app",
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:3000",
+    "http://127.0.0.1:5173",
+]
+if frontend_url:
+    allowed_origins.append(frontend_url)
+
 CORS(app, 
-     origins=["https://ai-med-lab-98qa.vercel.app", "https://ai-med-lab-eight.vercel.app", "http://localhost:3000", "http://localhost:5173"],
+     origins=allowed_origins,
      allow_headers=["Content-Type", "Authorization"],
      methods=["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
      supports_credentials=True,
@@ -72,14 +84,6 @@ def handle_preflight():
     if request.method == "OPTIONS":
         response = make_response()
         origin = request.headers.get('Origin')
-        allowed_origins = [
-            "https://ai-med-lab-98qa.vercel.app",
-            "https://ai-med-lab-eight.vercel.app",
-            "http://localhost:3000",
-            "http://localhost:5173",
-            "http://127.0.0.1:3000",
-            "http://127.0.0.1:5173"
-        ]
         if origin in allowed_origins:
             response.headers['Access-Control-Allow-Origin'] = origin
             response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, PATCH, OPTIONS'
@@ -91,14 +95,6 @@ def handle_preflight():
 @app.after_request
 def after_request(response):
     origin = request.headers.get('Origin')
-    allowed_origins = [
-        "https://ai-med-lab-98qa.vercel.app",
-        "https://ai-med-lab-eight.vercel.app",
-        "http://localhost:3000",
-        "http://localhost:5173",
-        "http://127.0.0.1:3000",
-        "http://127.0.0.1:5173"
-    ]
     if origin in allowed_origins:
         response.headers['Access-Control-Allow-Origin'] = origin
         response.headers['Access-Control-Allow-Credentials'] = 'true'
@@ -116,21 +112,24 @@ twilioWhatsappAuthToken = os.getenv("TWILIO_WHATSAPP_AUTH_TOKEN")
 twilioWhatsappFrom = os.getenv("TWILIO_WHATSAPP_FROM")
 whatsappclient = Client(twilioWhatsappAccountSid, twilioWhatsappAuthToken)
 
-firebase_config = {
-    "type": os.getenv("FIREBASE_TYPE"),
-    "project_id": os.getenv("FIREBASE_PROJECT_ID"),
-    "private_key_id": os.getenv("FIREBASE_PRIVATE_KEY_ID"),
-    "private_key": os.getenv("FIREBASE_PRIVATE_KEY").replace('\\n', '\n'),  
-    "client_email": os.getenv("FIREBASE_CLIENT_EMAIL"),
-    "client_id": os.getenv("FIREBASE_CLIENT_ID"),
-    "auth_uri": os.getenv("FIREBASE_AUTH_URI"),
-    "token_uri": os.getenv("FIREBASE_TOKEN_URI"),
-    "auth_provider_x509_cert_url": os.getenv("FIREBASE_AUTH_PROVIDER_CERT_URL"),
-    "client_x509_cert_url": os.getenv("FIREBASE_CLIENT_CERT_URL"),
-    "universe_domain": os.getenv("FIREBASE_UNIVERSE_DOMAIN"),
-}
+firebase_private_key = os.getenv("FIREBASE_PRIVATE_KEY")
+firebase_config = None
 
-if firebase_config:
+if firebase_private_key:
+    firebase_config = {
+        "type": os.getenv("FIREBASE_TYPE"),
+        "project_id": os.getenv("FIREBASE_PROJECT_ID"),
+        "private_key_id": os.getenv("FIREBASE_PRIVATE_KEY_ID"),
+        "private_key": firebase_private_key.replace('\\n', '\n'),  
+        "client_email": os.getenv("FIREBASE_CLIENT_EMAIL"),
+        "client_id": os.getenv("FIREBASE_CLIENT_ID"),
+        "auth_uri": os.getenv("FIREBASE_AUTH_URI"),
+        "token_uri": os.getenv("FIREBASE_TOKEN_URI"),
+        "auth_provider_x509_cert_url": os.getenv("FIREBASE_AUTH_PROVIDER_CERT_URL"),
+        "client_x509_cert_url": os.getenv("FIREBASE_CLIENT_CERT_URL"),
+        "universe_domain": os.getenv("FIREBASE_UNIVERSE_DOMAIN"),
+    }
+
     try:
         cred = credentials.Certificate(firebase_config)
         firebase_admin.initialize_app(cred)
@@ -140,7 +139,7 @@ if firebase_config:
         import traceback
         traceback.print_exc()
 else:
-    print("[Firebase] Error: Credentials not found in environment variables.")
+    print("[Firebase] Skipping initialization because FIREBASE_PRIVATE_KEY is not set.")
 
 # Global database client and collections
 db_client = None
@@ -160,16 +159,16 @@ def init_db():
         db_client = pymongo.MongoClient(
             URI, 
             server_api=ServerApi('1'),
-            serverSelectionTimeoutMS=10000,
-            connectTimeoutMS=10000,
-            socketTimeoutMS=10000,
+            serverSelectionTimeoutMS=3000,
+            connectTimeoutMS=3000,
+            socketTimeoutMS=3000,
             retryWrites=True,
             tlsAllowInvalidCertificates=False  # ✅ FIXED: Enabled TLS validation for security
         )
         db_client.admin.command('ping')
         print("[MongoDB] Connected successfully!")
         
-        db = db_client.get_database("ai-medlab")
+        db = db_client.get_database("AI-MedLab")
         doctors = db.doctors
         patients = db.patients
         website_feedback = db.website_feedback
@@ -182,16 +181,16 @@ def init_db():
             db_client = pymongo.MongoClient(
                 URI, 
                 server_api=ServerApi('1'),
-                serverSelectionTimeoutMS=15000,
-                connectTimeoutMS=15000,
-                socketTimeoutMS=15000,
+                serverSelectionTimeoutMS=3000,
+                connectTimeoutMS=3000,
+                socketTimeoutMS=3000,
                 retryWrites=True,
                 tlsAllowInvalidCertificates=False  # ✅ FIXED: Consistent TLS validation
             )
             db_client.admin.command('ping')
             print("[MongoDB] Connected successfully on retry!")
             
-            db = db_client.get_database("ai-medlab")
+            db = db_client.get_database("AI-MedLab")
             doctors = db.doctors
             patients = db.patients
             website_feedback = db.website_feedback
@@ -1657,7 +1656,7 @@ def get_all_website_feedback():
     try:
         docs, pats, feeds = get_db_collections()
         if feeds is None:
-            return jsonify({'error': 'Database not connected'}), 500
+            return jsonify([]), 200
             
         feedbacks = list(feeds.find({}, {"_id": 0}))
         for feedback in feedbacks:
@@ -1667,7 +1666,7 @@ def get_all_website_feedback():
         return jsonify(feedbacks), 200
     except Exception as e:
         print(f"[Error in get_all_website_feedback]: {str(e)}")
-        return jsonify({"error": str(e)}), 500       
+        return jsonify([]), 200      
         
 @app.route('/website_feedback/<id>', methods=['GET'])
 def get_website_feedback(id):

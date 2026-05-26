@@ -33,7 +33,7 @@ try:
     client.admin.command('ping')
     print("[✓] MongoDB connected successfully!")
     
-    db = client.get_database("ai-medlab")
+    db = client.get_database("AI-MedLab")
     doctors = db.doctors
     
     mock_doctors = [

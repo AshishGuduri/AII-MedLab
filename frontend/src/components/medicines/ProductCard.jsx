@@ -46,7 +46,7 @@ const ProductCard = (props) => {
                 walletAmount: price,
             }).then(() => {
                 localStorage.setItem("orders", JSON.stringify([order]));
-                window.location.href = "https://ai-medlab-server.vercel.app/success";
+                window.location.href = `${window.location.origin}/success`;
             });
         } else {
             // If wallet doesn't have enough balance, go to checkout

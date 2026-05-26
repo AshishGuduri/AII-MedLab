@@ -236,7 +236,7 @@ const MedicineDetails = () => {
                         walletAmount: price,
                       }).then(() => {
                         localStorage.setItem("orders", JSON.stringify([product]));
-                        window.location.href = "https://ai-medlab-server.vercel.app/success";
+                        window.location.href = `${window.location.origin}/success`;
                       });
                     } else {
                       // If not using wallet or insufficient balance
@@ -252,7 +252,7 @@ const MedicineDetails = () => {
                         });
                       } else {
                         localStorage.setItem("orders", JSON.stringify([product]));
-                        window.location.href = "https://ai-medlab-server.vercel.app/success";
+                        window.location.href = `${window.location.origin}/success`;
                       }
                     }
                   }}
