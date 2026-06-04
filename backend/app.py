@@ -260,12 +260,13 @@ app.register_blueprint(swaggerui_blueprint, url_prefix=SWAGGER_URL)
 
 # MongoDB status will be shown from initial connection attempt above
 
-@app.get("/")
-def getInfo():
-    return "WelCome to 💖AI-MedLab server !!!! "
+@app.route('/', methods=['GET'])
+def health_check():
+    """Health check endpoint for Railway"""
+    return jsonify({"status": "healthy", "message": "AI-MedLab API is running"}), 200
 
 @app.get("/health")
-def health_check():
+def health_status():
     docs, pats, feeds = get_db_collections()
     return jsonify({
         "status": "running",
