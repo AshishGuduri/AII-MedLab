@@ -3,7 +3,7 @@ import axios from "axios";
 const defaultUrl =
   import.meta.env.MODE === "development"
     ? "http://127.0.0.1:5000"
-    : "https://jubilant-peace-production-ec53.up.railway.app";
+    : "https://jubilant-peace-production-1cc1.up.railway.app";
 
 const url = (import.meta.env.VITE_BACKEND_URL || defaultUrl).replace(/\/$/, "");
 

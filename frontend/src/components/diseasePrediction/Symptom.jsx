@@ -12,7 +12,7 @@ class Symptom extends Component {
   };
 
   API_URL =
-    `${import.meta.env.VITE_MODEL_URL || "https://romantic-nature-production-e645.up.railway.app"}/predict`;
+    `${import.meta.env.VITE_MODEL_URL || "https://romantic-nature-production-0fdb.up.railway.app"}/predict`;
 
   sendSymptomsToBackend = async () => {
     // Check if there are symptoms to send
