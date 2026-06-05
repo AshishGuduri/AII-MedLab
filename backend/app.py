@@ -63,6 +63,8 @@ frontend_url = os.getenv("FRONTEND_URL", "").rstrip("/")
 allowed_origins = [
     "https://ai-med-lab-98qa.vercel.app",
     "https://ai-med-lab-eight.vercel.app",
+    "https://aii-med-lab.vercel.app",
+    "https://ai-med-lab.vercel.app",
     "http://localhost:3000",
     "http://localhost:5173",
     "http://127.0.0.1:3000",
