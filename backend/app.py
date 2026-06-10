@@ -149,6 +149,35 @@ doctors = None
 patients = None
 website_feedback = None
 
+def _seed_mock_doctors(doctors_collection):
+    """Seed mock doctors into the database if they don't already exist."""
+    mock_doctors_emails = [
+        "dr.amit@example.com", "dr.priya@example.com", "dr.rajesh@example.com",
+        "dr.anjali@example.com", "dr.vikram@example.com", "dr.neha@example.com",
+        "dr.arjun@example.com", "dr.sneha@example.com", "dr.sanjay@example.com",
+        "dr.meera@example.com"
+    ]
+    try:
+        existing_mock = doctors_collection.count_documents({"email": {"$in": mock_doctors_emails}})
+        if existing_mock == 0:
+            print("[Seeding] Adding mock doctors to database...")
+            mock_doctors = [
+                {"username": "Dr. Amit Kumar", "email": "dr.amit@example.com", "password": "hashedpassword123", "specialization": "Cardiologist", "gender": "Male", "phone": "+91-9876543210", "verified": True, "status": "offline", "meet": False, "appointments": 245, "stars": 4.8, "fee": 500, "bio": "Experienced cardiologist with 15 years of practice"},
+                {"username": "Dr. Priya Singh", "email": "dr.priya@example.com", "password": "hashedpassword123", "specialization": "Dermatologist", "gender": "Female", "phone": "+91-9876543211", "verified": True, "status": "offline", "meet": False, "appointments": 189, "stars": 4.6, "fee": 400, "bio": "Skin specialist with expertise in cosmetic dermatology"},
+                {"username": "Dr. Rajesh Patel", "email": "dr.rajesh@example.com", "password": "hashedpassword123", "specialization": "Neurologist", "gender": "Male", "phone": "+91-9876543212", "verified": True, "status": "offline", "meet": False, "appointments": 156, "stars": 4.7, "fee": 550, "bio": "Specialist in neurological disorders and brain health"},
+                {"username": "Dr. Anjali Sharma", "email": "dr.anjali@example.com", "password": "hashedpassword123", "specialization": "Pediatrician", "gender": "Female", "phone": "+91-9876543213", "verified": True, "status": "offline", "meet": False, "appointments": 312, "stars": 4.9, "fee": 350, "bio": "Child health expert with compassionate care approach"},
+                {"username": "Dr. Vikram Reddy", "email": "dr.vikram@example.com", "password": "hashedpassword123", "specialization": "Orthopedic Surgeon", "gender": "Male", "phone": "+91-9876543214", "verified": True, "status": "offline", "meet": False, "appointments": 278, "stars": 4.5, "fee": 600, "bio": "Experienced in joint replacement and sports medicine"},
+                {"username": "Dr. Neha Gupta", "email": "dr.neha@example.com", "password": "hashedpassword123", "specialization": "Psychiatrist", "gender": "Female", "phone": "+91-9876543215", "verified": True, "status": "offline", "meet": False, "appointments": 134, "stars": 4.8, "fee": 450, "bio": "Mental health professional with 12 years of experience"},
+                {"username": "Dr. Arjun Verma", "email": "dr.arjun@example.com", "password": "hashedpassword123", "specialization": "Gastroenterologist", "gender": "Male", "phone": "+91-9876543216", "verified": True, "status": "offline", "meet": False, "appointments": 201, "stars": 4.6, "fee": 475, "bio": "Expert in digestive system disorders"},
+                {"username": "Dr. Sneha Iyer", "email": "dr.sneha@example.com", "password": "hashedpassword123", "specialization": "Ophthalmologist", "gender": "Female", "phone": "+91-9876543217", "verified": True, "status": "offline", "meet": False, "appointments": 267, "stars": 4.7, "fee": 425, "bio": "Vision care specialist with advanced diagnostic equipment"},
+                {"username": "Dr. Sanjay Nair", "email": "dr.sanjay@example.com", "password": "hashedpassword123", "specialization": "Pulmonologist", "gender": "Male", "phone": "+91-9876543218", "verified": True, "status": "offline", "meet": False, "appointments": 189, "stars": 4.4, "fee": 500, "bio": "Respiratory specialist with critical care experience"},
+                {"username": "Dr. Meera Menon", "email": "dr.meera@example.com", "password": "hashedpassword123", "specialization": "Gynecologist", "gender": "Female", "phone": "+91-9876543219", "verified": True, "status": "offline", "meet": False, "appointments": 324, "stars": 4.9, "fee": 400, "bio": "Women's health specialist with obstetric expertise"}
+            ]
+            doctors_collection.insert_many(mock_doctors)
+            print("[Seeding] ✅ Inserted 10 mock doctors with status='offline'")
+    except Exception as seed_error:
+        print(f"[Seeding] Warning: could not seed mock doctors: {seed_error}")
+
 def init_db():
     """Initialize database collections on first call"""
     global db_client, doctors, patients, website_feedback
@@ -174,6 +203,7 @@ def init_db():
         doctors = db.doctors
         patients = db.patients
         website_feedback = db.website_feedback
+        _seed_mock_doctors(doctors)
         return doctors, patients, website_feedback
     except Exception as e:
         print(f"[MongoDB] Connection failed: {e}")
@@ -196,6 +226,7 @@ def init_db():
             doctors = db.doctors
             patients = db.patients
             website_feedback = db.website_feedback
+            _seed_mock_doctors(doctors)
             return doctors, patients, website_feedback
         except Exception as retry_error:
             print(f"[MongoDB] Retry also failed: {retry_error}")
@@ -211,41 +242,7 @@ def get_db_collections():
     
     return init_db()
 
-print("Initializing MongoDB on app startup...")
-docs, pats, feeds = get_db_collections()
-if docs is not None:
-    doctors = docs
-    patients = pats
-    website_feedback = feeds
-    print("[MongoDB] Database collections initialized")
-    
-    # Auto-seed mock doctors if they don't exist
-    mock_doctors_emails = [
-        "dr.amit@example.com", "dr.priya@example.com", "dr.rajesh@example.com",
-        "dr.anjali@example.com", "dr.vikram@example.com", "dr.neha@example.com",
-        "dr.arjun@example.com", "dr.sneha@example.com", "dr.sanjay@example.com",
-        "dr.meera@example.com"
-    ]
-    
-    existing_mock = docs.count_documents({"email": {"$in": mock_doctors_emails}})
-    if existing_mock == 0:
-        print("[Seeding] Adding mock doctors to database...")
-        mock_doctors = [
-            {"username": "Dr. Amit Kumar", "email": "dr.amit@example.com", "password": "hashedpassword123", "specialization": "Cardiologist", "gender": "Male", "phone": "+91-9876543210", "verified": True, "status": "offline", "meet": False, "appointments": 245, "stars": 4.8, "fee": 500, "bio": "Experienced cardiologist with 15 years of practice"},
-            {"username": "Dr. Priya Singh", "email": "dr.priya@example.com", "password": "hashedpassword123", "specialization": "Dermatologist", "gender": "Female", "phone": "+91-9876543211", "verified": True, "status": "offline", "meet": False, "appointments": 189, "stars": 4.6, "fee": 400, "bio": "Skin specialist with expertise in cosmetic dermatology"},
-            {"username": "Dr. Rajesh Patel", "email": "dr.rajesh@example.com", "password": "hashedpassword123", "specialization": "Neurologist", "gender": "Male", "phone": "+91-9876543212", "verified": True, "status": "offline", "meet": False, "appointments": 156, "stars": 4.7, "fee": 550, "bio": "Specialist in neurological disorders and brain health"},
-            {"username": "Dr. Anjali Sharma", "email": "dr.anjali@example.com", "password": "hashedpassword123", "specialization": "Pediatrician", "gender": "Female", "phone": "+91-9876543213", "verified": True, "status": "offline", "meet": False, "appointments": 312, "stars": 4.9, "fee": 350, "bio": "Child health expert with compassionate care approach"},
-            {"username": "Dr. Vikram Reddy", "email": "dr.vikram@example.com", "password": "hashedpassword123", "specialization": "Orthopedic Surgeon", "gender": "Male", "phone": "+91-9876543214", "verified": True, "status": "offline", "meet": False, "appointments": 278, "stars": 4.5, "fee": 600, "bio": "Experienced in joint replacement and sports medicine"},
-            {"username": "Dr. Neha Gupta", "email": "dr.neha@example.com", "password": "hashedpassword123", "specialization": "Psychiatrist", "gender": "Female", "phone": "+91-9876543215", "verified": True, "status": "offline", "meet": False, "appointments": 134, "stars": 4.8, "fee": 450, "bio": "Mental health professional with 12 years of experience"},
-            {"username": "Dr. Arjun Verma", "email": "dr.arjun@example.com", "password": "hashedpassword123", "specialization": "Gastroenterologist", "gender": "Male", "phone": "+91-9876543216", "verified": True, "status": "offline", "meet": False, "appointments": 201, "stars": 4.6, "fee": 475, "bio": "Expert in digestive system disorders"},
-            {"username": "Dr. Sneha Iyer", "email": "dr.sneha@example.com", "password": "hashedpassword123", "specialization": "Ophthalmologist", "gender": "Female", "phone": "+91-9876543217", "verified": True, "status": "offline", "meet": False, "appointments": 267, "stars": 4.7, "fee": 425, "bio": "Vision care specialist with advanced diagnostic equipment"},
-            {"username": "Dr. Sanjay Nair", "email": "dr.sanjay@example.com", "password": "hashedpassword123", "specialization": "Pulmonologist", "gender": "Male", "phone": "+91-9876543218", "verified": True, "status": "offline", "meet": False, "appointments": 189, "stars": 4.4, "fee": 500, "bio": "Respiratory specialist with critical care experience"},
-            {"username": "Dr. Meera Menon", "email": "dr.meera@example.com", "password": "hashedpassword123", "specialization": "Gynecologist", "gender": "Female", "phone": "+91-9876543219", "verified": True, "status": "offline", "meet": False, "appointments": 324, "stars": 4.9, "fee": 400, "bio": "Women's health specialist with obstetric expertise"}
-        ]
-        docs.insert_many(mock_doctors)
-        print(f"[Seeding] ✅ Inserted 10 mock doctors with status='offline'")
-else:
-    print("[MongoDB] Failed to initialize collections - they will be initialized on first request")
+print("[MongoDB] App starting - database will connect lazily on first request")
 
 YOUR_DOMAIN = os.getenv('DOMAIN') 
 
@@ -262,12 +259,13 @@ app.register_blueprint(swaggerui_blueprint, url_prefix=SWAGGER_URL)
 
 # MongoDB status will be shown from initial connection attempt above
 
-@app.get("/")
-def getInfo():
-    return "WelCome to 💖AI-MedLab server !!!! "
+@app.route('/', methods=['GET'])
+def health_check():
+    """Health check endpoint for Railway"""
+    return jsonify({"status": "healthy", "message": "AI-MedLab API is running"}), 200
 
 @app.get("/health")
-def health_check():
+def health_status():
     docs, pats, feeds = get_db_collections()
     return jsonify({
         "status": "running",
